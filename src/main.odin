@@ -1,11 +1,11 @@
-package squalor
+package misery
 
 import "base:runtime"
 import "core:fmt"
 import "vendor:glfw"
 import vk "vendor:vulkan"
 
-// Vulkan calls this by itself when the validation layer spots a mistake.
+
 debug_callback :: proc "system" (
 	severity: vk.DebugUtilsMessageSeverityFlagsEXT,
 	types: vk.DebugUtilsMessageTypeFlagsEXT,
@@ -23,10 +23,9 @@ main :: proc() {
 		return
 	}
 	defer glfw.Terminate()
-
-	// Tell GLFW not to create an OpenGL context.
+	
 	glfw.WindowHint(glfw.CLIENT_API, glfw.NO_API)
-	window := glfw.CreateWindow(1280, 720, "Squalor", nil, nil)
+	window := glfw.CreateWindow(1280, 720, "Misery", nil, nil)
 	if window == nil {
 		fmt.eprintln("Could not create window")
 		return
@@ -37,15 +36,14 @@ main :: proc() {
 
 	app_info := vk.ApplicationInfo {
 		sType            = .APPLICATION_INFO,
-		pApplicationName = "Squalor",
-		pEngineName      = "Squalor",
+		pApplicationName = "Misery",
+		pEngineName      = "Misery",
 		apiVersion       = vk.API_VERSION_1_3,
 	}
 	extensions := make([dynamic]cstring)
 	defer delete(extensions)
 	append(&extensions, ..glfw.GetRequiredInstanceExtensions())
 
-	// Validation is on only in debug builds, so release builds stay fast.
 	layers := make([dynamic]cstring)
 	defer delete(layers)
 	when ODIN_DEBUG {
@@ -70,7 +68,6 @@ main :: proc() {
 	vk.load_proc_addresses_instance(instance)
 	defer vk.DestroyInstance(instance, nil)
 
-	// Declared out here so it lives until the end of main.
 	messenger: vk.DebugUtilsMessengerEXT
 	defer if messenger != 0 {
 		vk.DestroyDebugUtilsMessengerEXT(instance, messenger, nil)
@@ -98,7 +95,6 @@ main :: proc() {
 	defer delete(gpus)
 	vk.EnumeratePhysicalDevices(instance, &count, raw_data(gpus))
 
-	// List every GPU so we can see the 3050 is there.
 	for gpu in gpus {
 		props: vk.PhysicalDeviceProperties
 		vk.GetPhysicalDeviceProperties(gpu, &props)
